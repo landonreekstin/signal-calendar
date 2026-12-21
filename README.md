@@ -21,7 +21,12 @@ attached, and proposes them in **Note to Self**:
 - **Writes:**
   1. A Signal message to **your own Note to Self**. The recipient is fixed in code.
   2. After your 👍, one CalDAV `PUT` with `If-None-Match: *`, so it never overwrites. It
-     never deletes. Give its CalDAV account write access to that one calendar only.
+     never deletes.
+
+  Don't rely on the code alone for that. CalDAV servers such as Radicale have no
+  create-only permission: write access includes DELETE. Put a proxy in front that holds the
+  credentials and passes only `PUT` + `If-None-Match: *` to the one calendar, and give
+  this service no password. The NixOS module in lando's config does exactly that.
 - **Keeps:** chat text for 48 h in a local SQLite file, then deletes it.
 
 ## Configuration (environment)
@@ -32,7 +37,7 @@ attached, and proposes them in **Note to Self**:
 | `SIGNAL_ACCOUNT` | `+15551234567` |
 | `OLLAMA_URL`, `OLLAMA_MODEL` | `http://10.10.0.11:11434`, `gpt-oss:20b` |
 | `CALDAV_COLLECTION_URL` | `http://127.0.0.1:5232/lando/personal/` |
-| `CALDAV_USER`, `RADICALE_PASSWORD` | the write-only account |
+| `CALDAV_USER`, `RADICALE_PASSWORD` | optional: leave unset when a proxy adds the credentials (recommended, see below) |
 | `TIMEZONE` | `America/Chicago` |
 | `STATE_DIRECTORY` | set by systemd's `StateDirectory=` |
 | `MIN_CONFIDENCE`, `DEBOUNCE_SECONDS` | `0.7`, `600` |

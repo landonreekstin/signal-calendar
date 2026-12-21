@@ -34,8 +34,10 @@ class Config:
     ollama_url: str
     model: str
     caldav_collection_url: str  # e.g. http://127.0.0.1:5232/lando/personal/
-    caldav_user: str
-    caldav_password: str
+    # Optional: in the NixOS setup a localhost gatekeeper adds the credentials, so the
+    # service itself holds none and cannot reach Radicale except through it.
+    caldav_user: str | None
+    caldav_password: str | None
     tz: ZoneInfo
     state_dir: str
     min_confidence: float = 0.7
@@ -60,8 +62,8 @@ class Config:
             ollama_url=need("OLLAMA_URL").rstrip("/"),
             model=need("OLLAMA_MODEL"),
             caldav_collection_url=url if url.endswith("/") else url + "/",
-            caldav_user=need("CALDAV_USER"),
-            caldav_password=need("RADICALE_PASSWORD"),
+            caldav_user=e.get("CALDAV_USER") or None,
+            caldav_password=e.get("RADICALE_PASSWORD") or None,
             tz=ZoneInfo(need("TIMEZONE")),
             state_dir=need("STATE_DIRECTORY").split(":")[0],
             min_confidence=float(e.get("MIN_CONFIDENCE", "0.7")),
@@ -161,7 +163,8 @@ class Ollama:
 class CalDAV:
     def __init__(self, cfg: Config):
         self.cfg = cfg
-        self.http = httpx.Client(timeout=30, auth=(cfg.caldav_user, cfg.caldav_password))
+        auth = (cfg.caldav_user, cfg.caldav_password) if cfg.caldav_user and cfg.caldav_password else None
+        self.http = httpx.Client(timeout=30, auth=auth)
 
     def create(self, uid: str, ics: str) -> str:
         """PUT one new event. Returns 'added', 'exists', or raises."""
