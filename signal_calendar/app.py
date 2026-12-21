@@ -281,6 +281,9 @@ class App:
 
 def main() -> None:
     logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO"), format="%(levelname)s %(message)s")
+    # httpx logs every request URL at INFO, and the events URL carries the phone number.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+    logging.getLogger("httpcore").setLevel(logging.WARNING)
     app = App(Config.from_env())
     signal.signal(signal.SIGTERM, lambda *_: app.stop.set())
     app.run()
