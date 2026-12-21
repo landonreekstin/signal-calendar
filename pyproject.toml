@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "signal-calendar"
+version = "0.1.0"
+description = "Propose calendar events from Signal chats; add them to CalDAV on a 👍"
+requires-python = ">=3.11"
+dependencies = ["httpx"]
+license = { text = "MIT" }
+
+[project.scripts]
+signal-calendar = "signal_calendar.app:main"
+
+[tool.setuptools]
+packages = ["signal_calendar"]
