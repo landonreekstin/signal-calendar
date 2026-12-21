@@ -177,9 +177,11 @@ Return JSON matching the schema:
 that were declined, are only vague ("we should hang out sometime"), already happened, or \
 were cancelled. Leave out anything that is not a plan. Usually this is an empty list.
 - title: short, like a calendar entry, with the other person's name ("Climbing with Sam").
-- start/end: local time as YYYY-MM-DDTHH:MM, resolving words like "Saturday" or \
-"tomorrow" against the current date given below. end is null if unknown. For a plan with \
-a day but no time, set all_day true and start to YYYY-MM-DD.
+- start/end: local time as YYYY-MM-DDTHH:MM. Look up weekday names and words like \
+"tomorrow" in the "Upcoming dates" list below; a bare weekday means its next occurrence. \
+A bare hour with no am/pm means the usual time for that activity: "7" for climbing or \
+dinner is 19:00, "7" for breakfast or a run is 07:00. end is null if unknown. For a plan \
+with a day but no time, set all_day true and start to YYYY-MM-DD.
 - location: the place if named, else null.
 - confidence: 0 to 1, how sure you are this is a real, agreed plan.
 """
@@ -188,7 +190,12 @@ a day but no time, set all_day true and start to YYYY-MM-DD.
 def build_prompt(peer_name: str, lines: list[tuple[int, bool, str]], now: datetime) -> str:
     """lines = (ts_ms, from_me, text), oldest first. `now` must be tz-aware local time."""
     tz = now.tzinfo
-    out = [f"Current local date and time: {now:%A %Y-%m-%d %H:%M} ({tz})", "", "Chat:"]
+    out = [f"Current local date and time: {now:%A %Y-%m-%d %H:%M} ({tz})", "", "Upcoming dates:"]
+    for i in range(15):
+        d = now.date() + timedelta(days=i)
+        label = " (today)" if i == 0 else " (tomorrow)" if i == 1 else ""
+        out.append(f"  {d:%A} {d:%Y-%m-%d}{label}")
+    out += ["", "Chat:"]
     for ts, from_me, text in lines:
         when = datetime.fromtimestamp(ts / 1000, tz)
         who = "Me" if from_me else peer_name

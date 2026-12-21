@@ -145,6 +145,8 @@ class Ollama:
             "stream": False,
             "format": core.EVENT_SCHEMA,
             "options": {"temperature": 0},
+            # gpt-oss takes a reasoning level; other thinking models take a bool.
+            "think": "medium" if self.cfg.model.startswith("gpt-oss") else True,
             "messages": [
                 {"role": "system", "content": core.SYSTEM_PROMPT},
                 {"role": "user", "content": prompt},
